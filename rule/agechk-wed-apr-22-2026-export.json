@@ -1,0 +1,184 @@
+{
+  "entity": "rule",
+  "version": "draft",
+  "rootId": "c926b578-f5e6-4a85-bb62-466b9df101b2",
+  "ref": {
+    "c926b578-f5e6-4a85-bb62-466b9df101b2": {
+      "entity": "rule",
+      "version": "draft",
+      "category": "decisionTable",
+      "name": "ageChk",
+      "data": {
+        "name": "ageChk",
+        "customInput": {
+          "age": {
+            "name": "age",
+            "dataType": "numeric",
+            "executedValue": 25,
+            "next": "dob"
+          },
+          "dob": {
+            "name": "dob",
+            "dataType": "date",
+            "executedValue": "2000-01-01",
+            "previous": "age"
+          }
+        },
+        "decisionTable": {
+          "rows": {
+            "0_1": {
+              "nextId": "1_1",
+              "firstOutputData": "0_0",
+              "isEnabled": true,
+              "annotation": "Input age equals the actual age computed from DOB and current date"
+            },
+            "1_1": {
+              "nextId": "2_1",
+              "prevId": "0_1",
+              "firstOutputData": "1_0",
+              "isEnabled": true,
+              "annotation": "Input age does not equal the actual age computed from DOB and current date"
+            },
+            "2_1": {
+              "prevId": "1_1",
+              "firstOutputData": "2_0",
+              "isEnabled": true,
+              "annotation": "Catch-all fallback"
+            }
+          },
+          "properties": {
+            "0_2": {
+              "type": "simpleCondition"
+            }
+          },
+          "results": {
+            "0": {
+              "nextId": "1",
+              "dataType": "boolean",
+              "keyName": "match"
+            },
+            "1": {
+              "prevId": "0",
+              "dataType": "numeric",
+              "keyName": "actualAge"
+            }
+          },
+          "firstRow": "0_1",
+          "firstProperty": "0_2",
+          "firstResult": "0"
+        },
+        "action": {
+          "then": {
+            "outputData": {
+              "1_0": {
+                "name": "match",
+                "dataType": "boolean",
+                "value": false,
+                "next": "1_1"
+              },
+              "1_1": {
+                "name": "actualAge",
+                "dataType": "jsFormula",
+                "value": "(new Date().getFullYear() - new Date(inputs.dob).getFullYear()) - ((new Date().getMonth() + 1 < new Date(inputs.dob).getMonth() + 1 || (new Date().getMonth() + 1 === new Date(inputs.dob).getMonth() + 1 && new Date().getDate() < new Date(inputs.dob).getDate())) ? 1 : 0)",
+                "executedValue": 25
+              },
+              "2_0": {
+                "name": "match",
+                "dataType": "boolean",
+                "value": false,
+                "next": "2_1"
+              },
+              "2_1": {
+                "name": "actualAge",
+                "dataType": "jsFormula",
+                "value": "(new Date().getFullYear() - new Date(inputs.dob).getFullYear()) - ((new Date().getMonth() + 1 < new Date(inputs.dob).getMonth() + 1 || (new Date().getMonth() + 1 === new Date(inputs.dob).getMonth() + 1 && new Date().getDate() < new Date(inputs.dob).getDate())) ? 1 : 0)",
+                "executedValue": 25
+              },
+              "0_0": {
+                "name": "match",
+                "dataType": "boolean",
+                "value": true,
+                "next": "0_1"
+              },
+              "0_1": {
+                "name": "actualAge",
+                "dataType": "jsFormula",
+                "value": "(new Date().getFullYear() - new Date(inputs.dob).getFullYear()) - ((new Date().getMonth() + 1 < new Date(inputs.dob).getMonth() + 1 || (new Date().getMonth() + 1 === new Date(inputs.dob).getMonth() + 1 && new Date().getDate() < new Date(inputs.dob).getDate())) ? 1 : 0)",
+                "executedValue": 25
+              }
+            }
+          },
+          "else": {}
+        },
+        "conditions": {
+          "nodes": {
+            "0_1": {
+              "operator": "and",
+              "nodeType": "group",
+              "children": [
+                "0_2"
+              ]
+            },
+            "0_2": {
+              "dataType": "excelCondition",
+              "nodeType": "excelCondition",
+              "query": "{{.customInput.age}} === ((new Date().getFullYear() - new Date(\"{{.customInput.dob}}\").getFullYear()) - ((new Date().getMonth() + 1 < new Date(\"{{.customInput.dob}}\").getMonth() + 1 || (new Date().getMonth() + 1 === new Date(\"{{.customInput.dob}}\").getMonth() + 1 && new Date().getDate() < new Date(\"{{.customInput.dob}}\").getDate())) ? 1 : 0))",
+              "parent": "0_1"
+            },
+            "1_1": {
+              "operator": "and",
+              "nodeType": "group",
+              "children": [
+                "1_2"
+              ]
+            },
+            "1_2": {
+              "dataType": "excelCondition",
+              "nodeType": "excelCondition",
+              "query": "{{.customInput.age}} !== ((new Date().getFullYear() - new Date(\"{{.customInput.dob}}\").getFullYear()) - ((new Date().getMonth() + 1 < new Date(\"{{.customInput.dob}}\").getMonth() + 1 || (new Date().getMonth() + 1 === new Date(\"{{.customInput.dob}}\").getMonth() + 1 && new Date().getDate() < new Date(\"{{.customInput.dob}}\").getDate())) ? 1 : 0))",
+              "parent": "1_1"
+            },
+            "2_1": {
+              "operator": "and",
+              "nodeType": "group",
+              "children": [
+                "2_2"
+              ]
+            },
+            "2_2": {
+              "dataType": "excelCondition",
+              "nodeType": "excelCondition",
+              "query": "true",
+              "parent": "2_1"
+            }
+          }
+        },
+        "firstCustomInput": "age",
+        "description": "",
+        "policy": "first",
+        "type": "decisionTable",
+        "settings": {
+          "startAt": "0001-01-01T00:00:00Z",
+          "endAt": "0001-01-01T00:00:00Z",
+          "api": {
+            "isEnabled": true,
+            "isPrivate": true
+          },
+          "isEnabled": true,
+          "cachingInfo": {
+            "Enabled": false,
+            "Duration": {
+              "Value": 0,
+              "Unit": ""
+            },
+            "CacheKeys": ""
+          },
+          "timezone": "Asia/Calcutta",
+          "dateFormat": "in"
+        },
+        "schemaVersion": "0.1.1"
+      }
+    }
+  },
+  "timestamp": "2026-04-22T06:31:18.518324627Z"
+}
